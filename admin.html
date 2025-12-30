@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理画面 - 面会予約システム</title>
+    <meta name="description" content="面会予約の管理・集計画面">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="nav-icon">🏠</span>
+                <h1>面会予約システム</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">予約フォーム</a>
+                <a href="status.html" class="nav-link">予約確認</a>
+                <a href="admin.html" class="nav-link active">管理画面</a>
+                <button id="btn-logout" class="btn-logout" onclick="logout()" style="display: none;">
+                    🚪 ログアウト
+                </button>
+            </div>
+        </nav>
+
+        <!-- Login Screen -->
+        <div id="login-screen" class="login-screen">
+            <div class="login-container">
+                <div class="login-header">
+                    <span class="login-icon">🔐</span>
+                    <h2>管理者ログイン</h2>
+                    <p>管理画面にアクセスするにはログインが必要です</p>
+                </div>
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="login-id">管理者ID</label>
+                        <input type="text" id="login-id" placeholder="IDを入力">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">パスワード</label>
+                        <input type="password" id="login-password" placeholder="パスワードを入力">
+                    </div>
+                    <div id="login-error" class="login-error" style="display: none;">
+                        IDまたはパスワードが正しくありません
+                    </div>
+                    <button id="btn-login" class="btn btn-primary btn-full">
+                        <span class="btn-icon">🔓</span>
+                        ログイン
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content (hidden until login) -->
+        <main id="main-content" class="main-content" style="display: none;">
+            <div class="dashboard-container">
+                <!-- Header -->
+                <div class="dashboard-header">
+                    <h2>📊 管理ダッシュボード</h2>
+                    <p class="dashboard-subtitle">面会予約の確認・管理を行います</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">📋</div>
+                        <div class="stat-info">
+                            <h3 id="total-count">0</h3>
+                            <p>総予約数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">⏳</div>
+                        <div class="stat-info">
+                            <h3 id="pending-count">0</h3>
+                            <p>確認待ち</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">✅</div>
+                        <div class="stat-info">
+                            <h3 id="confirmed-count">0</h3>
+                            <p>確定済み</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">📅</div>
+                        <div class="stat-info">
+                            <h3 id="today-count">0</h3>
+                            <p>本日の予約</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Toggle -->
+                <div class="filter-section">
+                    <span class="filter-label">📅 表示切替:</span>
+                    <button id="btn-list-view" class="btn btn-primary btn-small">一覧</button>
+                    <button id="btn-daily-view" class="btn btn-secondary btn-small">日別</button>
+                    <button id="btn-calendar-view" class="btn btn-secondary btn-small">カレンダー</button>
+                    <span class="filter-label" style="margin-left: auto;">🔍 月選択:</span>
+                    <input type="month" id="filter-month" value="">
+                    <button id="btn-apply-month" class="btn btn-secondary btn-small">表示</button>
+                </div>
+
+                <!-- List View -->
+                <div id="list-view" class="table-container">
+                    <div class="table-header">
+                        <h3>📋 予約一覧</h3>
+                        <div class="table-actions">
+                            <button class="btn-icon-only" id="btn-export" title="CSVエクスポート">📥</button>
+                            <button class="btn-icon-only" id="btn-refresh" title="更新">🔄</button>
+                        </div>
+                    </div>
+                    <div id="table-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>申込日</th>
+                                    <th>訪問者</th>
+                                    <th>入居者</th>
+                                    <th>希望日時</th>
+                                    <th>ステータス</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requests-tbody">
+                                <!-- Data will be inserted here -->
+                            </tbody>
+                        </table>
+                        <div id="empty-state" class="empty-state" style="display: none;">
+                            <div class="empty-icon">📭</div>
+                            <h4>予約がありません</h4>
+                            <p>まだ予約申込がありません</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily View -->
+                <div id="daily-view" class="daily-view" style="display: none;">
+                    <div id="daily-sections">
+                        <!-- Daily sections will be inserted here -->
+                    </div>
+                    <div id="daily-empty-state" class="empty-state" style="display: none;">
+                        <div class="empty-icon">📭</div>
+                        <h4>該当する予約がありません</h4>
+                        <p>選択した期間に予約はありません</p>
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div id="calendar-view" class="calendar-view" style="display: none;">
+                    <div class="calendar-header">
+                        <h3>📅 月間カレンダー</h3>
+                        <div class="calendar-legend">
+                            <span class="legend-item"><span class="legend-dot normal"></span> 正常</span>
+                            <span class="legend-item"><span class="legend-dot warning"></span> 3名以上</span>
+                        </div>
+                    </div>
+                    <div id="calendar-grid" class="calendar-grid">
+                        <!-- Calendar will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Monthly Settings Section -->
+                <div class="settings-section">
+                    <div class="settings-header">
+                        <h3>⚙️ 月別設定</h3>
+                        <button id="btn-show-settings" class="btn btn-secondary btn-small">設定を開く</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Delete Confirm Modal -->
+        <div id="delete-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-icon">⚠️</div>
+                <h3>予約を削除しますか？</h3>
+                <p>この操作は取り消せません。</p>
+                <div class="form-actions" style="margin-top: 1rem;">
+                    <button class="btn btn-secondary" onclick="closeDeleteModal()">キャンセル</button>
+                    <button class="btn btn-primary" id="btn-confirm-delete"
+                        style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">削除する</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reply Modal -->
+        <div id="reply-modal" class="modal">
+            <div class="modal-content modal-content-wide">
+                <div class="modal-icon">💬</div>
+                <h3>予約を確定して返信</h3>
+                <p id="reply-target-info"></p>
+                <div class="form-group" style="margin-top: 1rem; text-align: left;">
+                    <label for="reply-message">返信メッセージ（任意）</label>
+                    <textarea id="reply-message" rows="4" placeholder="例: 面会日時が確定しました。当日は受付にてお名前をお伝えください。"></textarea>
+                </div>
+                <div class="form-actions" style="margin-top: 1rem;">
+                    <button class="btn btn-secondary" onclick="closeReplyModal()">キャンセル</button>
+                    <button class="btn btn-primary" id="btn-confirm-reply">確定して送信</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Settings Modal -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content modal-content-wide">
+                <div class="modal-icon">⚙️</div>
+                <h3>月別設定</h3>
+                <div class="settings-form" style="margin-top: 1rem; text-align: left;">
+                    <div class="form-group">
+                        <label for="settings-month">対象月</label>
+                        <input type="month" id="settings-month">
+                    </div>
+                    <div class="form-group">
+                        <label for="settings-limit">面会回数制限（1ヶ月あたり）</label>
+                        <select id="settings-limit">
+                            <option value="1">1回</option>
+                            <option value="2">2回</option>
+                            <option value="3" selected>3回</option>
+                            <option value="4">4回</option>
+                            <option value="5">5回</option>
+                            <option value="0">制限なし</option>
+                        </select>
+                    </div>
+                    <div id="current-settings" class="current-settings">
+                        <!-- Current settings will be shown here -->
+                    </div>
+                </div>
+                <div class="form-actions" style="margin-top: 1rem;">
+                    <button class="btn btn-secondary" onclick="closeSettingsModal()">閉じる</button>
+                    <button class="btn btn-primary" id="btn-save-settings">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2024 面会予約システム</p>
+        </footer>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="admin.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面会予約システム</title>
+    <meta name="description" content="家族面会の予約を簡単に行えるシステムです">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="nav-icon">🏠</span>
+                <h1>面会予約システム</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">予約フォーム</a>
+                <a href="status.html" class="nav-link">予約確認</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="month-display" id="current-month-display">📅 2025年1月</div>
+                    <h2>面会予約フォーム</h2>
+                    <p class="form-description">ご希望の日時を入力してください（第1希望は必須、第2・第3希望は任意）</p>
+                </div>
+
+                <form id="visitation-form" class="visitation-form">
+                    <!-- Visitor Info -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">👤</span>
+                            訪問者情報
+                        </h3>
+                        <div class="form-group">
+                            <label for="visitor-name">訪問者名 <span class="required">*</span></label>
+                            <input type="text" id="visitor-name" name="visitorName" required placeholder="例: 山田 太郎">
+                        </div>
+                        <div class="form-group">
+                            <label for="resident-name">入居者名 <span class="required">*</span></label>
+                            <input type="text" id="resident-name" name="residentName" required placeholder="例: 山田 花子">
+                        </div>
+                        <div class="form-group">
+                            <label for="relationship">続柄</label>
+                            <select id="relationship" name="relationship">
+                                <option value="">選択してください</option>
+                                <option value="spouse">配偶者</option>
+                                <option value="child">子</option>
+                                <option value="grandchild">孫</option>
+                                <option value="sibling">兄弟姉妹</option>
+                                <option value="other">その他</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="btn-check-schedule" class="btn btn-primary">
+                                <span class="btn-icon">🔍</span>
+                                日程を確認
+                            </button>
+                        </div>
+                        <div id="resident-error" class="form-error" style="display: none;"></div>
+                        <div id="resident-info" class="resident-info" style="display: none;">
+                            <span class="info-badge">✅ 入居者確認済み</span>
+                            <span id="resident-bath-info"></span>
+                        </div>
+                    </div>
+
+                    <!-- Schedule Section (hidden until resident is confirmed) -->
+                    <div id="schedule-section" style="display: none;">
+                        <div class="form-section preference-section">
+                            <h3 class="section-title">
+                                <span class="preference-badge">第1希望</span>
+                            </h3>
+                            <div class="preference-row">
+                                <div class="form-group">
+                                    <label for="date1">日付 <span class="required">*</span></label>
+                                    <input type="date" id="date1" name="date1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="time1">時間 <span class="required">*</span></label>
+                                    <select id="time1" name="time1" required>
+                                        <option value="">選択</option>
+                                        <optgroup label="午前">
+                                            <option value="9:20-9:45">①9:20～9:45</option>
+                                            <option value="9:50-10:15">②9:50～10:15</option>
+                                            <option value="10:20-10:45">③10:20～10:45</option>
+                                            <option value="10:50-11:15">④10:50～11:15</option>
+                                        </optgroup>
+                                        <optgroup label="午後">
+                                            <option value="13:40-14:05">⑤13:40～14:05</option>
+                                            <option value="14:10-14:35">⑥14:10～14:35</option>
+                                            <option value="14:40-15:05">⑦14:40～15:05</option>
+                                            <option value="15:10-15:35">⑧15:10～15:35</option>
+                                            <option value="15:40-16:05">⑨15:40～16:05</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preference 2 -->
+                        <div class="form-section preference-section">
+                            <h3 class="section-title">
+                                <span class="preference-badge secondary">第2希望</span>
+                            </h3>
+                            <div class="preference-row">
+                                <div class="form-group">
+                                    <label for="date2">日付</label>
+                                    <input type="date" id="date2" name="date2">
+                                </div>
+                                <div class="form-group">
+                                    <label for="time2">時間</label>
+                                    <select id="time2" name="time2">
+                                        <option value="">選択</option>
+                                        <optgroup label="午前">
+                                            <option value="9:20-9:45">①9:20～9:45</option>
+                                            <option value="9:50-10:15">②9:50～10:15</option>
+                                            <option value="10:20-10:45">③10:20～10:45</option>
+                                            <option value="10:50-11:15">④10:50～11:15</option>
+                                        </optgroup>
+                                        <optgroup label="午後">
+                                            <option value="13:40-14:05">⑤13:40～14:05</option>
+                                            <option value="14:10-14:35">⑥14:10～14:35</option>
+                                            <option value="14:40-15:05">⑦14:40～15:05</option>
+                                            <option value="15:10-15:35">⑧15:10～15:35</option>
+                                            <option value="15:40-16:05">⑨15:40～16:05</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preference 3 -->
+                        <div class="form-section preference-section">
+                            <h3 class="section-title">
+                                <span class="preference-badge tertiary">第3希望</span>
+                            </h3>
+                            <div class="preference-row">
+                                <div class="form-group">
+                                    <label for="date3">日付</label>
+                                    <input type="date" id="date3" name="date3">
+                                </div>
+                                <div class="form-group">
+                                    <label for="time3">時間</label>
+                                    <select id="time3" name="time3">
+                                        <option value="">選択</option>
+                                        <optgroup label="午前">
+                                            <option value="9:20-9:45">①9:20～9:45</option>
+                                            <option value="9:50-10:15">②9:50～10:15</option>
+                                            <option value="10:20-10:45">③10:20～10:45</option>
+                                            <option value="10:50-11:15">④10:50～11:15</option>
+                                        </optgroup>
+                                        <optgroup label="午後">
+                                            <option value="13:40-14:05">⑤13:40～14:05</option>
+                                            <option value="14:10-14:35">⑥14:10～14:35</option>
+                                            <option value="14:40-15:05">⑦14:40～15:05</option>
+                                            <option value="15:10-15:35">⑧15:10～15:35</option>
+                                            <option value="15:40-16:05">⑨15:40～16:05</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <span class="section-icon">📝</span>
+                                備考
+                            </h3>
+                            <div class="form-group">
+                                <label for="notes">ご要望・連絡事項</label>
+                                <textarea id="notes" name="notes" rows="3" placeholder="特別なご要望があればご記入ください"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <span class="btn-icon">📤</span>
+                                予約を送信
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <span class="btn-icon">🔄</span>
+                                リセット
+                            </button>
+                        </div>
+                    </div><!-- End schedule-section -->
+                </form>
+            </div>
+        </main>
+
+        <!-- Success Modal -->
+        <div id="success-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-icon">✅</div>
+                <h3>予約を受け付けました</h3>
+                <p>ご予約ありがとうございます。<br>確定後、ご連絡いたします。</p>
+                <button class="btn btn-primary" onclick="closeModal()">閉じる</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2024 面会予約システム</p>
+        </footer>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

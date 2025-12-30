@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>予約確認 - 面会予約システム</title>
+    <meta name="description" content="ご予約状況を確認できます">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="nav-icon">🏠</span>
+                <h1>面会予約システム</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">予約フォーム</a>
+                <a href="status.html" class="nav-link active">予約確認</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>🔍 予約確認</h2>
+                    <p class="form-description">お名前で予約状況を確認できます</p>
+                </div>
+
+                <!-- Search Form -->
+                <div class="search-section">
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">👤</span>
+                            お名前で検索
+                        </h3>
+                        <div class="form-group">
+                            <label for="search-visitor">訪問者名</label>
+                            <input type="text" id="search-visitor" placeholder="例: 山田 太郎">
+                        </div>
+                        <div class="form-group">
+                            <label for="search-resident">入居者名</label>
+                            <input type="text" id="search-resident" placeholder="例: 山田 花子">
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="btn-search" class="btn btn-primary">
+                                <span class="btn-icon">🔍</span>
+                                検索する
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div id="search-results" class="search-results" style="display: none;">
+                    <h3 class="results-title">📋 検索結果</h3>
+                    <div id="results-container">
+                        <!-- Results will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- No Results -->
+                <div id="no-results" class="empty-state" style="display: none;">
+                    <div class="empty-icon">🔍</div>
+                    <h4>予約が見つかりませんでした</h4>
+                    <p>訪問者名と入居者名をご確認ください</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2024 面会予約システム</p>
+        </footer>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="status.js"></script>
+</body>
+
+</html>
